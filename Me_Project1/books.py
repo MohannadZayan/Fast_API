@@ -1,4 +1,4 @@
-from fastapi import FastAPI #?? Allows us to use the dependencies of FASTAPI in our code
+from fastapi import Body, FastAPI #?? Allows us to use the dependencies of FASTAPI in our code
 
 app = FastAPI() #?? Creates an instance of the FastAPI class, which is used to define the API endpoints and handle requests.
 
@@ -65,6 +65,18 @@ async def read_category_by_query(category : str):
 # * Now let's use both path and query parameters together.
 
 
+# ! Query parameter solution:
+# ! This was placed here because order matters.
+# ! The smaller API endpoint should be placed in the front of the file.
+
+@app.get("/books/byauthor/")
+async def read_books_by_autor_query(author : str):
+    books_to_return = []
+    for book in BOOKS:
+        if book.get('author').casefold() == author.casefold():
+            books_to_return.append(book)
+    return books_to_return
+
 
 @app.get("/books/{book_author}/")
 async def read_author_category_by_query(book_author : str, category : str):
@@ -75,3 +87,54 @@ async def read_author_category_by_query(book_author : str, category : str):
                 books_to_return.append(book)
 
     return books_to_return
+
+
+
+# * ================== POST REQUESTS ================== * ##
+# * POST requests are used to send data to the server to create a new resource. In
+
+@app.post("/books/create_book")
+async def create_book(new_book = Body()):
+    BOOKS.append(new_book)
+
+
+
+# * ================== PUT REQUESTS ================== * ##
+# * PUT requests are used to update an existing resource on the server.
+
+@app.put("/books/update_book")
+async def update_book(book_title : str, updated_book = Body()):
+    for i, book in enumerate(BOOKS):
+        if book.get('title').casefold() == book_title.casefold():
+            BOOKS[i] = updated_book
+            return BOOKS[i]
+
+
+
+# * ================== DELETE REQUESTS ================== * ##
+# * DELETE requests are used to delete an existing resource on the server.
+
+@app.delete("/books/delete_book/{book_title}")
+async def delete_book(book_title : str):
+    for i in range (len(BOOKS)):
+        if BOOKS[i].get('title').casefold() == book_title.casefold():
+            BOOKS.pop(i)
+            return {'message': 'Book deleted successfully'}
+
+
+
+
+# * ================== ASSIGNMENT ================== * #
+# * Create an API Endpoint that can fetch all books from a specific autor using either path or query parameters. #
+
+# ! Path parameter solution:
+
+@app.get("/books/byauthor/{book_author}")
+async def read_books_by_autor_path(author : str):
+    books_to_return = []
+    for book in BOOKS:
+        if book.get('author').casefold() == author.casefold():
+            books_to_return.append(book)
+    return books_to_return
+
+
